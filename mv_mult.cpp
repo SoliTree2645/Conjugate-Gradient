@@ -1,3 +1,5 @@
+#include "mv_mult.hpp"
+
 void matvec(const double* A, const double* x, double* y, int n)
 {
     for (int i = 0; i < n; i++)

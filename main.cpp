@@ -1,5 +1,7 @@
 #include <iostream>
 #include "mv_mult.hpp"
+#include "cg.hpp"
+#include <cmath>
 
 
 
@@ -24,16 +26,35 @@ int main()
         1.0, 3.0
     };
 
-    double x[n] = {
+    double b[n] = {
         1.0, 
         2.0
     };
 
-    double y[n] = {};
+    double x[n] = {
+        0.0, 
+        0.0
+    };
 
-    matvec(A, x, y, n);
+    cg(A, b, x, n, 1e-12, 1e-12, 100);
 
-    std::cout << "y = [" << y[0] << ", " << y[1] << "]" << std::endl;
+    std::cout << "x = [" << x[0] << ", " << x[1] << "]" << std::endl;
+
+    double Ax[n];
+    matvec(A, x, Ax, n);
+    double residual_squared = 0.0;
+
+    for (int i = 0; i < n; ++i)
+    {
+        const double r = b[i] - Ax[i];
+        residual_squared += r * r;
+    }
+
+    std::cout << "||b - Ax||_2 = "
+              << std::sqrt(residual_squared)
+              << std::endl;
+
+    
 
     return 0;
 
