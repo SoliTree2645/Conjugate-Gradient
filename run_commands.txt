@@ -1,0 +1,2 @@
+To compile: 
+g++ -std=c++17 -Wall -Wextra -pedantic  main.cpp mv_mult.cpp -o build/cg
