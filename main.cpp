@@ -1,9 +1,24 @@
 #include <iostream>
-#include "mv_mult.hpp"
+#include "dense/dense_matrix.hpp"
 #include "cg.hpp"
-#include <cmath>
 
 
+void print_result(CGResult result)
+{
+    if(result.status == CGStatus::Success)
+    {
+        std::cout << "Solver converge success with " << result.iterations 
+        << " iterations, residue norm: " << result.residual_norm << std::endl;
+    } else if (result.status == CGStatus::MaxIterations)
+    {
+        std::cout << "Solver reach max_iterations " << result.iterations 
+        << ", residue norm: " << result.residual_norm << std::endl;
+    }else
+    {
+        std::cout << "Solver failed at iteration " << result.iterations
+         << ", residue norm: " << result.residual_norm << std::endl;
+    }
+}
 
 int main()
 {
@@ -17,42 +32,28 @@ int main()
 
     // 5. check residue, and also error if we know the true solution. 
 
-
-
-    constexpr int n = 2;
-
-    double A[n*n] = {
+    int n = 2;
+    double data[] = {
         4.0, 1.0, 
         1.0, 3.0
     };
 
-    double b[n] = {
-        1.0, 
-        2.0
-    };
-
-    double x[n] = {
+    DenseMatrix A(data, n);
+    double x[] = {
         0.0, 
         0.0
     };
 
-    cg(A, b, x, n, 1e-12, 1e-12, 100);
+    double b[] = {
+        1.0, 
+        2.0
+    };
+
+    CGResult result = cg(A, b, x, 1e-12, 1e-12, 100);
+
+    print_result(result);
 
     std::cout << "x = [" << x[0] << ", " << x[1] << "]" << std::endl;
-
-    double Ax[n];
-    matvec(A, x, Ax, n);
-    double residual_squared = 0.0;
-
-    for (int i = 0; i < n; ++i)
-    {
-        const double r = b[i] - Ax[i];
-        residual_squared += r * r;
-    }
-
-    std::cout << "||b - Ax||_2 = "
-              << std::sqrt(residual_squared)
-              << std::endl;
 
     
 

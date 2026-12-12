@@ -1,6 +1,8 @@
 #include "cg.hpp"
-#include "mv_mult.hpp"
+#include "linear_operator.hpp"
 #include <vector>
+#include <cmath>
+
 
 
 double inner_product(const double* u, const double* v, int n)
@@ -13,13 +15,16 @@ double inner_product(const double* u, const double* v, int n)
     return output;
 }
 
-void cg(const double* A,  const double* b, double* x, int n, double atol, double rtol, int max_itr)
+
+
+CGResult cg(const LinearOperator& A,  const double* b, double* x, double atol, double rtol, int max_itr)
 {
+    int n = A.size();
     // initialization
     std::vector<double> r(n);
     std::vector<double> p(n);
     std::vector<double> Ap(n);
-    matvec(A, x, r.data(), n); // use r to temp store Ax_0
+    A.apply(x, r.data());// use r to temp store Ax_0
     for (int i = 0; i < n; i++)
     {
         r[i] = b[i] - r[i];
@@ -34,12 +39,17 @@ void cg(const double* A,  const double* b, double* x, int n, double atol, double
         
         if(rr <= rtol * rtol * bb || rr <= atol * atol)
         {
-            break;
+            return {CGStatus::Success, j, std::sqrt(rr)};
         }
-        matvec(A, p.data(), Ap.data(), n);
+        A.apply(p.data(), Ap.data());
 
         // alpha_j = <r_j, r_j> / <Ap_j, p_j>
         double pAp = inner_product(Ap.data(), p.data(), n);
+        if(pAp <= 0)
+        {
+            return {CGStatus::Breakdown, j, std::sqrt(rr)};
+        }
+
         double alpha = rr / pAp;
 
         // x_{j+1} = x_j + alpha_j * p_j
@@ -70,7 +80,7 @@ void cg(const double* A,  const double* b, double* x, int n, double atol, double
     }
 
 
-
+    return {CGStatus::MaxIterations, max_itr, std::sqrt(rr)};
 
 
 

@@ -1,4 +1,25 @@
 #pragma once
+#include "linear_operator.hpp"
+
+enum class CGStatus
+{
+    Success, 
+    MaxIterations, 
+    Breakdown
+};
+
+struct CGResult 
+{
+    CGStatus status; 
+    int iterations;
+    double residual_norm;
+};
 
 
-void cg(const double* A,  const double* b, double* x, int n, double atol, double rtol, int max_itr);
+CGResult cg(const LinearOperator& A,  
+    const double* b, 
+    double* x, 
+    double atol, 
+    double rtol, 
+    int max_itr
+);

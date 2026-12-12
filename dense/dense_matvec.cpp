@@ -1,6 +1,6 @@
-#include "mv_mult.hpp"
+#include "dense/dense_matrix.hpp"
 
-void matvec(const double* A, const double* x, double* y, int n)
+void dense_matvec(const double* A, const double* x, double* y, int n)
 {
     for (int i = 0; i < n; i++)
     {
