@@ -5,7 +5,7 @@ class DenseMatrix : public LinearOperator
 {
 public: 
     DenseMatrix(const double* data, int n)
-    : data_(data), n_(n)
+        : data_(data), n_(n)
     {}
 
     int size() const override;

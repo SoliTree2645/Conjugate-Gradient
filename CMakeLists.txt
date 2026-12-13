@@ -10,6 +10,8 @@ add_executable(cg
     cg.cpp
     dense/dense_matrix.cpp
     dense/dense_matvec.cpp
+    sparse/csr_matrix.cpp
+    sparse/csr_spmv.cpp 
 )
 
 target_include_directories(cg PRIVATE

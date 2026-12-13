@@ -1,5 +1,6 @@
 #include <iostream>
 #include "dense/dense_matrix.hpp"
+#include "sparse/csr_matrix.hpp"
 #include "cg.hpp"
 
 
@@ -33,6 +34,8 @@ int main()
     // 5. check residue, and also error if we know the true solution. 
 
     int n = 2;
+
+    std::cout << "------------------------------------Testing dense----------------------------------------------" << std::endl;
     double data[] = {
         4.0, 1.0, 
         1.0, 3.0
@@ -49,11 +52,27 @@ int main()
         2.0
     };
 
-    CGResult result = cg(A, b, x, 1e-12, 1e-12, 100);
+    CGResult dense_result = cg(A, b, x, 1e-12, 1e-12, 100);
 
-    print_result(result);
+    print_result(dense_result);
 
     std::cout << "x = [" << x[0] << ", " << x[1] << "]" << std::endl;
+
+
+    std::cout << "------------------------------------Testing sparse----------------------------------------------" << std::endl;
+    double values[] = {4.0, 1.0, 1.0, 3.0};
+    int col_idx[] = {0, 1, 0, 1};
+    int row_offsets[] = {0, 2, 4};
+    CSRMatrix CSR_A(values, col_idx, row_offsets, n);
+    double x_csr[] = {
+        0.0, 
+        0.0
+    };
+    CGResult sparse_result = cg(CSR_A, b, x_csr, 1e-12, 1e-12, 100);
+    print_result(sparse_result);
+    std::cout << "x = [" << x_csr[0] << ", " << x_csr[1] << "]" << std::endl;
+
+    
 
     
 
