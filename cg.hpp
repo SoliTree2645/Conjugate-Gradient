@@ -15,6 +15,8 @@ struct CGResult
     double residual_norm;
 };
 
+double two_norm(const double* x, int n);
+
 
 CGResult cg(const LinearOperator& A,  
     const double* b, 

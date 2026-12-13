@@ -15,6 +15,12 @@ double inner_product(const double* u, const double* v, int n)
     return output;
 }
 
+double two_norm(const double* x, int n)
+{
+    return std::sqrt(inner_product(x, x, n));
+
+}
+
 
 
 CGResult cg(const LinearOperator& A,  const double* b, double* x, double atol, double rtol, int max_itr)

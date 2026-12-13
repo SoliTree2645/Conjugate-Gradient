@@ -12,11 +12,15 @@ add_executable(cg
     dense/dense_matvec.cpp
     sparse/csr_matrix.cpp
     sparse/csr_spmv.cpp 
+    read_mtx.cpp
 )
 
 target_include_directories(cg PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
+
+target_compile_definitions(cg PRIVATE
+    PROJECT_ROOT_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 target_compile_options(cg PRIVATE
     -Wall

@@ -1,6 +1,10 @@
 #include <iostream>
+#include <string>
+#include <vector>
+#include <cmath>
 #include "dense/dense_matrix.hpp"
 #include "sparse/csr_matrix.hpp"
+#include "read_mtx.hpp"
 #include "cg.hpp"
 
 
@@ -33,7 +37,7 @@ int main()
 
     // 5. check residue, and also error if we know the true solution. 
 
-    int n = 2;
+    
 
     std::cout << "------------------------------------Testing dense----------------------------------------------" << std::endl;
     double data[] = {
@@ -41,7 +45,7 @@ int main()
         1.0, 3.0
     };
 
-    DenseMatrix A(data, n);
+    DenseMatrix A(data, 2);
     double x[] = {
         0.0, 
         0.0
@@ -59,23 +63,31 @@ int main()
     std::cout << "x = [" << x[0] << ", " << x[1] << "]" << std::endl;
 
 
-    std::cout << "------------------------------------Testing sparse----------------------------------------------" << std::endl;
-    double values[] = {4.0, 1.0, 1.0, 3.0};
-    int col_idx[] = {0, 1, 0, 1};
-    int row_offsets[] = {0, 2, 4};
-    CSRMatrix CSR_A(values, col_idx, row_offsets, n);
-    double x_csr[] = {
-        0.0, 
-        0.0
-    };
-    CGResult sparse_result = cg(CSR_A, b, x_csr, 1e-12, 1e-12, 100);
+    std::cout << "------------------------------------Testing an ill conditioned SPD sparse----------------------------------------------" << std::endl;
+    std::string filename = std::string(PROJECT_ROOT_DIR) + "/SPD-sources/ex5_very_ill_conditioned.mtx";
+
+    MTXMatrix ex5_matrix = read_mtx(filename);
+    
+    CSRMatrix csr_ex5(ex5_matrix);
+
+    std::cout << "Read " << filename << " successful. \n CSR matrix created successful. n = " << csr_ex5.size() << ", nnz = " << csr_ex5.nnz() << std::endl;
+    
+    std::vector<double> true_solution(csr_ex5.size(), 1.0);
+    std::vector<double> b_make_up(csr_ex5.size());
+
+    csr_ex5.apply(true_solution.data(), b_make_up.data());
+    std::vector<double> x_sparse(csr_ex5.size(), 0.0);
+
+    CGResult sparse_result = cg(csr_ex5, b_make_up.data(), x_sparse.data(), 1e-12, 1e-12, 1000);
     print_result(sparse_result);
-    std::cout << "x = [" << x_csr[0] << ", " << x_csr[1] << "]" << std::endl;
 
-    
+    std::vector<double> diff_vector(x_sparse.size(), 0.0);
+    for (std::size_t i = 0; i < x_sparse.size(); i++)
+    {
+        diff_vector[i] = x_sparse[i] - true_solution[i];
+    }
 
-    
-
+    std::cout << "||x - true_solution||_2 = " << two_norm(diff_vector.data(), diff_vector.size()) << ". " << std::endl;
     return 0;
 
 

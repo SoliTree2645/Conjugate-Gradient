@@ -1,21 +1,26 @@
 #pragma once 
 #include "linear_operator.hpp"
+#include "read_mtx.hpp"
+#include <vector>
+#include <cstddef>
 
 
 class CSRMatrix : public LinearOperator
 {
 public:
-    CSRMatrix(const double* values, const int* col_idx, const int* row_offsets, int n)
-        : values_(values), col_idx_(col_idx), row_offsets_(row_offsets), n_(n)
-    {}
+    explicit CSRMatrix(const MTXMatrix& matrix);
+        
 
     int size() const override;
+
+    std::size_t nnz() const; 
 
     void apply(const double* x, double* y) const override;
 
 private:
-    const double* values_;
-    const int* col_idx_;
-    const int* row_offsets_;
+    void build_from_mtx(const MTXMatrix& matrix);
+    std::vector<double> values_;
+    std::vector<int> col_idx_;
+    std::vector<int> row_offsets_;
     int n_;
 };
