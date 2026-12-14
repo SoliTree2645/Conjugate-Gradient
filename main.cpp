@@ -2,10 +2,13 @@
 #include <string>
 #include <vector>
 #include <cmath>
+#include <chrono>
 #include "dense/dense_matrix.hpp"
 #include "sparse/csr_matrix.hpp"
 #include "read_mtx.hpp"
 #include "cg.hpp"
+
+using Clock = std::chrono::high_resolution_clock;
 
 
 void print_result(CGResult result)
@@ -25,6 +28,47 @@ void print_result(CGResult result)
     }
 }
 
+void true_equals_one_test(const std::string& filename, const std::string& matrix_name, double atol, double rtol, int max_itr)
+{
+    std::cout << "----------------------------------------------------------------------------------------" << std::endl;
+    std::cout << "--------------------Starts " << matrix_name << " true solution = 1 test ---------------------------" << std::endl;
+    std::cout << "----------------------------------------------------------------------------------------" << std::endl;
+
+    MTXMatrix full_matrix = read_mtx(filename);
+    CSRMatrix csr_matrix(full_matrix);
+    std::size_t n = csr_matrix.size();
+    std::cout << "Read " << filename << " successful. \n CSR created successful. n = " << n << ", nnz = " << csr_matrix.nnz() << std::endl;
+    std::vector<double> true_x(n, 1.0);
+    std::vector<double> b(n);
+
+    auto t0 = Clock::now();
+    csr_matrix.apply(true_x.data(), b.data());
+    auto t1 = Clock::now();
+
+    std::vector<double> x(n, 0.0);
+
+    auto t2 = Clock::now();
+    CGResult result = cg(csr_matrix, b.data(), x.data(), atol, rtol, max_itr);
+    auto t3 = Clock::now();
+    print_result(result);
+
+    std::vector<double> diff_vector(n, 0.0);
+    for(std::size_t i = 0; i < n; i++)
+    {
+        diff_vector[i] = x[i] - true_x[i];
+    }
+
+    double make_up_true_time = std::chrono::duration<double>(t1 - t0).count();
+    double solving_time = std::chrono::duration<double>(t3 - t2).count();
+
+
+    std::cout << "||x - true_x|| = " << two_norm(diff_vector.data(), n) << ". " << std::endl;
+    std::cout << "make up true_x time(one SpMV): " << make_up_true_time << "s. " << std::endl;
+    std::cout << "CG solving time: " << solving_time << "s, per itr: " << solving_time / result.iterations << "s. " << std::endl;
+
+    
+}
+
 int main()
 {
     // 1. construct or import the linear system, i.e. SPD matrix A, vector b, and a binary signal CSR. 
@@ -37,57 +81,20 @@ int main()
 
     // 5. check residue, and also error if we know the true solution. 
 
+    double atol = 1e-12;
+    double rtol = 1e-12;
     
+    std::string matrix_ex5 = std::string(PROJECT_ROOT_DIR) + "/SPD-sources/ex5_very_ill_conditioned.mtx";
 
-    std::cout << "------------------------------------Testing dense----------------------------------------------" << std::endl;
-    double data[] = {
-        4.0, 1.0, 
-        1.0, 3.0
-    };
+    true_equals_one_test(matrix_ex5, "ex5", atol, rtol, 1000);
 
-    DenseMatrix A(data, 2);
-    double x[] = {
-        0.0, 
-        0.0
-    };
-
-    double b[] = {
-        1.0, 
-        2.0
-    };
-
-    CGResult dense_result = cg(A, b, x, 1e-12, 1e-12, 100);
-
-    print_result(dense_result);
-
-    std::cout << "x = [" << x[0] << ", " << x[1] << "]" << std::endl;
-
-
-    std::cout << "------------------------------------Testing an ill conditioned SPD sparse----------------------------------------------" << std::endl;
-    std::string filename = std::string(PROJECT_ROOT_DIR) + "/SPD-sources/ex5_very_ill_conditioned.mtx";
-
-    MTXMatrix ex5_matrix = read_mtx(filename);
     
-    CSRMatrix csr_ex5(ex5_matrix);
+    std::string matrix_G2_circuit = std::string(PROJECT_ROOT_DIR) + "/SPD-sources/G2_circuit.mtx";
 
-    std::cout << "Read " << filename << " successful. \n CSR matrix created successful. n = " << csr_ex5.size() << ", nnz = " << csr_ex5.nnz() << std::endl;
-    
-    std::vector<double> true_solution(csr_ex5.size(), 1.0);
-    std::vector<double> b_make_up(csr_ex5.size());
+    true_equals_one_test(matrix_G2_circuit, "G2_circuit", atol, rtol, 10000);
 
-    csr_ex5.apply(true_solution.data(), b_make_up.data());
-    std::vector<double> x_sparse(csr_ex5.size(), 0.0);
 
-    CGResult sparse_result = cg(csr_ex5, b_make_up.data(), x_sparse.data(), 1e-12, 1e-12, 1000);
-    print_result(sparse_result);
 
-    std::vector<double> diff_vector(x_sparse.size(), 0.0);
-    for (std::size_t i = 0; i < x_sparse.size(); i++)
-    {
-        diff_vector[i] = x_sparse[i] - true_solution[i];
-    }
-
-    std::cout << "||x - true_solution||_2 = " << two_norm(diff_vector.data(), diff_vector.size()) << ". " << std::endl;
     return 0;
 
 
